@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Fintech Brand — six USDT plans at 5% and 7% (Demo)</title>
+  <meta name="description" content="A proposed six-plan USDT fintech prototype: 5% flexible, 7% locked, plus 100–500 and 500–1,000 USDT plans at both 5% and 7%. Compare day-wise interest in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css?v=23" />
+</head>
+<body data-page="landing" data-auth="any">
+  <div id="site-header"></div>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-grid"></div>
+      <div class="orb a"></div>
+      <div class="orb b"></div>
+      <div class="container hero-inner">
+        <div>
+          <span class="eyebrow">● 5% flexible · 7% locked · capped plans</span>
+          <h1>Six proposed plans. <span class="accent">One day-wise</span> <span class="accent-gold">view.</span></h1>
+          <p class="lede">
+            Compare <strong data-rate>5%</strong> per month with no lock-in against <strong data-locked-rate>7%</strong> per month with a <span data-lock-name>1-year lock-in</span>.
+            The calculator shows every day of interest, simple or compounded — and the exact maturity date.
+          </p>
+          <div class="hero-cta">
+            <a href="login.html?mode=signup" class="btn btn-primary btn-lg" data-if-guest>Create free account</a>
+            <a href="dashboard.html" class="btn btn-primary btn-lg" data-if-auth style="display:none">Open my dashboard</a>
+            <a href="calculator.html" class="btn btn-ghost btn-lg">Try the day-wise calculator</a>
+            <a href="wallet.html" class="btn btn-ghost btn-lg">Open wallet</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><b data-rate>5%</b><span>Flexible monthly</span></div>
+            <div class="stat"><b data-locked-rate>7%</b><span>Locked monthly</span></div>
+            <div class="stat"><b data-lock-days>365 days</b><span>Lock-in period</span></div>
+            <div class="stat"><b>Actual/365</b><span>Day-wise basis</span></div>
+          </div>
+        </div>
+
+        <!-- CALCULATOR -->
+        <div class="card calc-card reveal" id="calculator">
+          <div class="field">
+            <div class="input-wrap">
+              <span class="prefix unit">USDT</span>
+              <input id="calcAmount" class="input calc-amount with-unit" type="text" inputmode="decimal" value="1,082.49" aria-label="Initial amount in USDT" />
+            </div>
+            <div class="amount-pills">
+              <button class="pill" type="button" data-amount="108.25">108.25</button>
+              <button class="pill" type="button" data-amount="541.24">541.24</button>
+              <button class="pill active" type="button" data-amount="1082.49">1,082.49</button>
+              <button class="pill" type="button" data-amount="5412.43">5,412.43</button>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <div class="range-row">
+              <label for="calcMonths">Time horizon</label>
+              <output id="calcMonthsOut">12 months</output>
+            </div>
+            <input id="calcMonths" class="range" type="range" min="1" max="60" step="1" value="12" aria-label="Months" />
+            <div class="range-row small muted"><span>1 month</span><span>5 years</span></div>
+          </div>
+          <div class="calc-out">
+            <div class="small muted" id="calcFutureLabel">Projected balance</div>
+            <div class="big" id="calcFuture">0 USDT</div>
+            <div class="calc-breakdown">
+              <div>Interest earned<b id="calcInterest">0 USDT</b></div>
+              <div><span id="calcMonthlyLabel">Interest in month 1</span><b id="calcMonthly">0 USDT</b></div>
+            </div>
+          </div>
+          <p class="help" style="margin-top:14px">
+            <span id="calcHelpLead">Simple interest at</span> <span id="calcRate">7%</span>. In 12 months the same amount becomes <strong id="calc12">0 USDT</strong>.
+            Figures are illustrative, not a promise. <a class="link" href="calculator.html">Open the full day-wise calculator →</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STRIP -->
+    <div class="strip" aria-hidden="true">
+      <div class="strip-inner">
+        <span>◆ <b data-rate>5%</b> flexible plan</span><span>◆ <b data-locked-rate>7%</b> <span data-lock-short>1-year lock</span></span><span>◆ Day-wise schedule</span>
+        <span>◆ Simple vs compound</span><span>◆ Transparent ledger</span><span>◆ Approval-gated demo</span>
+        <span>◆ <b data-rate>5%</b> flexible plan</span><span>◆ <b data-locked-rate>7%</b> <span data-lock-short>1-year lock</span></span><span>◆ Day-wise schedule</span>
+        <span>◆ Simple vs compound</span><span>◆ Transparent ledger</span><span>◆ Approval-gated demo</span>
+      </div>
+    </div>
+
+    <!-- PLANS -->
+    <section class="section plans-showcase" id="plans">
+      <div class="container">
+        <div class="plan-cards">
+          <article class="plan-card reveal">
+            <div class="plan-card-head blue">
+              <span class="plan-card-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/><path d="M8 15h2M14 15h2"/></svg>
+              </span>
+              <div>
+                <h3>Monthly earnings plan</h3>
+                <p>Get <span data-rate>5%</span> monthly returns</p>
+              </div>
+            </div>
+            <div class="plan-card-body">
+              <ul>
+                <li>Flexible investment</li>
+                <li>Instant tracking</li>
+                <li>Withdraw anytime</li>
+              </ul>
+              <div class="plan-rate-block">
+                <b><span data-rate>5%</span></b>
+                <span>Monthly</span>
+              </div>
+            </div>
+            <div class="plan-card-foot">
+              <a class="btn btn-primary btn-block" href="deposit.html?plan=flex">Invest now <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <article class="plan-card reveal">
+            <div class="plan-card-head indigo">
+              <span class="plan-card-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 4 4 5-6 5 6 4-4-2 11H5L3 7Z"/><path d="M5 21h14"/></svg>
+              </span>
+              <div>
+                <h3><span data-lock-name>1-year lock-in</span> plan</h3>
+                <p>Get <span data-locked-rate>7%</span> monthly for 1 year</p>
+              </div>
+              <span class="plan-pop">★ Popular</span>
+            </div>
+            <div class="plan-card-body">
+              <ul>
+                <li>Higher monthly return</li>
+                <li>Secure &amp; stable</li>
+                <li>Long-term growth</li>
+              </ul>
+              <div class="plan-rate-block locked">
+                <b><span data-locked-rate>7%</span></b>
+                <span>Monthly</span>
+              </div>
+            </div>
+            <div class="plan-card-foot">
+              <a class="btn btn-indigo btn-block" href="deposit.html?plan=locked">Choose plan <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <article class="plan-card reveal">
+            <div class="plan-card-head sky">
+              <span class="plan-card-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+              </span>
+              <div>
+                <h3>Starter 5% plan</h3>
+                <p><span data-plan-range="starter">100–500 USDT</span> · <span data-plan-rate="starter">5%</span> monthly</p>
+              </div>
+            </div>
+            <div class="plan-card-body">
+              <ul>
+                <li>Deposit <span data-plan-range="starter">100–500 USDT</span></li>
+                <li><span data-plan-rate="starter">5%</span> monthly return</li>
+                <li>No lock-in</li>
+              </ul>
+              <div class="plan-rate-block">
+                <b><span data-plan-rate="starter">5%</span></b>
+                <span>Monthly</span>
+              </div>
+            </div>
+            <div class="plan-card-foot">
+              <a class="btn btn-primary btn-block" href="deposit.html?plan=starter">Start with <span data-starter-min>100</span> USDT <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <article class="plan-card reveal">
+            <div class="plan-card-head blue">
+              <span class="plan-card-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+              </span>
+              <div>
+                <h3>Starter 7% plan</h3>
+                <p><span data-plan-range="starter7">100–500 USDT</span> · <span data-plan-rate="starter7">7%</span> monthly</p>
+              </div>
+              <span class="plan-pop">★ 7%</span>
+            </div>
+            <div class="plan-card-body">
+              <ul>
+                <li>Deposit <span data-plan-range="starter7">100–500 USDT</span></li>
+                <li><span data-plan-rate="starter7">7%</span> monthly return</li>
+                <li>No lock-in</li>
+              </ul>
+              <div class="plan-rate-block locked">
+                <b><span data-plan-rate="starter7">7%</span></b>
+                <span>Monthly</span>
+              </div>
+            </div>
+            <div class="plan-card-foot">
+              <a class="btn btn-indigo btn-block" href="deposit.html?plan=starter7">Choose Starter 7% <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <article class="plan-card reveal">
+            <div class="plan-card-head navy">
+              <span class="plan-card-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+              </span>
+              <div>
+                <h3>Growth 5% plan</h3>
+                <p><span data-plan-range="growth5">500–1,000 USDT</span> · <span data-plan-rate="growth5">5%</span> monthly</p>
+              </div>
+            </div>
+            <div class="plan-card-body">
+              <ul>
+                <li>Deposit <span data-plan-range="growth5">500–1,000 USDT</span></li>
+                <li><span data-plan-rate="growth5">5%</span> monthly return</li>
+                <li>No lock-in</li>
+              </ul>
+              <div class="plan-rate-block">
+                <b><span data-plan-rate="growth5">5%</span></b>
+                <span>Monthly</span>
+              </div>
+            </div>
+            <div class="plan-card-foot">
+              <a class="btn btn-primary btn-block" href="deposit.html?plan=growth5">Choose Growth 5% <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <article class="plan-card reveal">
+            <div class="plan-card-head indigo">
+              <span class="plan-card-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+              </span>
+              <div>
+                <h3>Growth 7% plan</h3>
+                <p><span data-plan-range="growth">500–1,000 USDT</span> · <span data-plan-rate="growth">7%</span> monthly</p>
+              </div>
+              <span class="plan-pop">★ Popular</span>
+            </div>
+            <div class="plan-card-body">
+              <ul>
+                <li>Deposit <span data-plan-range="growth">500–1,000 USDT</span></li>
+                <li><span data-plan-rate="growth">7%</span> monthly return</li>
+                <li>No lock-in</li>
+              </ul>
+              <div class="plan-rate-block locked">
+                <b><span data-plan-rate="growth">7%</span></b>
+                <span>Monthly</span>
+              </div>
+            </div>
+            <div class="plan-card-foot">
+              <a class="btn btn-indigo btn-block" href="deposit.html?plan=growth">Choose Growth 7% <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        </div>
+        <p class="plans-note">Proposed commercial terms · Approval required before activation · Figures are illustrative, not a promise.</p>
+      </div>
+    </section>
+
+    <!-- HOW -->
+    <section class="section" id="how" style="padding-top:0">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">How it works</span>
+          <h2>Three steps from demo deposit to day-wise clarity</h2>
+          <p>Choose a proposed plan, see the calculator's day-by-day projection, and know exactly when the balance is available.</p>
+        </div>
+        <div class="grid grid-3 steps">
+          <div class="feature step reveal">
+            <h3>Choose a rate and deposit band</h3>
+            <p>Pick 5% flexible, 7% locked, or a capped Starter / Growth band at either 5% or 7%. All are simulations.</p>
+          </div>
+          <div class="feature step reveal">
+            <h3>See interest day by day</h3>
+            <p>The calculator applies actual days over 365: simple pays interest out, while compound reinvests at each monthly rest. Compound is available on no-lock-in plans; the locked plan pays a monthly simple payout and never compounds.</p>
+          </div>
+          <div class="feature step reveal">
+            <h3>Withdraw by plan terms</h3>
+            <p>The flexible balance can be requested anytime. The locked balance stays unavailable until its maturity date in this demo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Platform</span>
+          <h2>Everything you need to run the product</h2>
+          <p>Investor-facing pages plus a full admin console — all in plain HTML, CSS and JavaScript.</p>
+        </div>
+        <div class="grid grid-3">
+          <div class="feature reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+            <h3>Day-wise calculation engine</h3>
+            <p>Every day of interest is shown with opening value, daily accrual, cumulative interest and closing value. Compound rests are capitalised monthly.</p>
+          </div>
+          <div class="feature reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg></div>
+            <h3>Wallet + plan-aware deposits</h3>
+            <p>Add money to your wallet by UPI, debit card or credit card — credit cards carry a 2% service charge, so 1,082.49 USDT paid adds 1,060.84 USDT. Then move wallet funds into any plan.</p>
+          </div>
+          <div class="feature reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <h3>Admin oversight</h3>
+            <p>See every investor, credit interest manually, adjust balances, approve payouts and tune the platform rate.</p>
+          </div>
+          <div class="feature reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <h3>Live payout schedule</h3>
+            <p>Each account shows the next credit date, days remaining and a projected six-month balance chart.</p>
+          </div>
+          <div class="feature reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 13h.01"/></svg></div>
+            <h3>Full transaction ledger</h3>
+            <p>Every deposit, withdrawal, interest credit and adjustment is recorded with a timestamp and status.</p>
+          </div>
+          <div class="feature reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+            <h3>Local-first privacy</h3>
+            <p>This build stores data in your browser only. Nothing is uploaded anywhere — ideal for demos and learning.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="container" style="max-width:840px">
+        <div class="section-head center">
+          <span class="eyebrow">FAQ</span>
+          <h2>Questions, answered</h2>
+        </div>
+        <div>
+          <div class="faq-item open">
+            <button class="faq-q" type="button">Is this a real investment product?<span class="plus">+</span></button>
+            <div class="faq-a" style="max-height:200px"><p>No. New Fintech Brand is a software demo. No real money is accepted, no real returns are paid, and all balances live only in your browser's local storage. The 5% and 7% monthly rates are proposed terms pending regulatory approval and are not live products.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">How is day-wise interest calculated?<span class="plus">+</span></button>
+            <div class="faq-a"><p>Daily interest uses actual days over 365: amount × monthly rate × 12 ÷ 365. Simple mode pays that interest out. Compound mode adds it to the balance at each monthly rest (365 ÷ 12 = 30.4167 days), so the next day's interest is calculated on the larger balance. Compound is available on the flexible plan; the locked plan pays 7% of principal every month as simple interest and never compounds. The full calculator shows every day and lets you download the schedule as CSV.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">What does the 1-year lock-in mean?<span class="plus">+</span></button>
+            <div class="faq-a"><p>The 7% monthly plan is proposed for a minimum 365-day term. In this demo, the locked balance cannot be withdrawn before the maturity date shown by the calculator. Locked-plan interest is simple and paid out, not compounded. The 5% flexible plan has no such lock. Both are illustrations, not offers.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">How do withdrawals work?<span class="plus">+</span></button>
+            <div class="faq-a"><p>On the flexible plan, a withdrawal request is placed on hold and then reviewed by an administrator. On the locked plan, early withdrawal is blocked until maturity. Approved payouts are marked completed; rejected requests return the funds to the demo balance.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">How does the wallet and 2% card fee work?<span class="plus">+</span></button>
+            <div class="faq-a"><p>Add money by UPI, debit card or credit card. Credit cards carry a 2% service charge deducted from the amount you pay: pay 1,082.49 USDT and 1,060.84 USDT is added to your wallet (21.65 USDT fee). UPI and debit cards are free. Wallet funds can then be moved into any plan with no additional charge. Starter and Growth deposits must stay inside their 100–500 and 500–1,000 USDT bands, and each band is available at 5% or 7%. All of this is simulated.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">Can I take real payments?<span class="plus">+</span></button>
+            <div class="faq-a"><p>This static build can redirect to a Stripe Payment Link, but crediting a balance after a real payment requires a server-side webhook. The README explains the small backend you would add. Never put secret keys in client-side code.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">What's the catch with 5% or 7% per month?<span class="plus">+</span></button>
+            <div class="faq-a"><p>7% per month is 84% per year simple. The locked plan does not reinvest interest; a hypothetical 125.2% would require monthly compounding, which is not offered on that plan. 5% per month is 60% simple, or about 79.6% if compounded on the flexible plan. These are far above normal regulated investment returns and are a classic red flag. Public deposit-taking and promised returns usually require a licence and may be illegal otherwise. Treat this project strictly as a demo until qualified lawyers and the relevant regulator review the model.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="cta-band reveal">
+          <span class="eyebrow">Get started</span>
+          <h2>Run the numbers before you run the demo</h2>
+          <p>Open the calculator, compare 5% flexible against 7% locked, and download the full schedule. The flexible plan is shown day-wise; the locked plan uses a monthly simple payout schedule.</p>
+          <div class="hero-cta" style="justify-content:center;margin-bottom:0">
+            <a href="calculator.html" class="btn btn-primary btn-lg">Open calculator</a>
+            <a href="login.html?mode=signup" class="btn btn-ghost btn-lg" data-if-guest>Create demo account</a>
+            <a href="dashboard.html" class="btn btn-ghost btn-lg" data-if-auth style="display:none">Open my dashboard</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/js/core.js?v=23"></script>
+  <script src="assets/js/app.js?v=23"></script>
+</body>
+</html>
