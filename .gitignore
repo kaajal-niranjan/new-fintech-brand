@@ -12,8 +12,11 @@ desktop.ini
 .env.*
 *.log
 
-# Dependencies (this project has none, but keep them out if added later)
+# Dependencies
 node_modules/
+
+# Production build output
+dist/
 
 # Temporary files
 *.tmp

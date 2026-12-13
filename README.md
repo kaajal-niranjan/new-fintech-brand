@@ -1,15 +1,19 @@
-# New Fintech Brand — six-plan fintech demo
+# New Fintech Brand — six-plan USDT fintech demo
 
-A complete, self-contained finance platform prototype built from the supplied
+A complete finance-platform prototype built from the supplied
 `NEW FINTECH BRAND.docx` blueprint: marketing site, day-wise interest calculator,
 investor dashboard, deposits, withdrawals, a simulated monthly interest ledger, and an
-admin console. Plain **HTML, CSS and JavaScript** — no build step, no dependencies.
+admin console.
+
+The interface is built with **React 18 + Vite**, with the original design system kept in
+`assets/css/main.css`. Routing uses `HashRouter`, so the production build works on static
+hosts such as GitHub Pages without server rewrites.
 
 > ⚠️ **This is a simulation.** No real money is accepted, no real returns are paid, and every
 > balance lives in your browser's `localStorage`. The 5% and 7% monthly rates are proposed
 > commercial terms, not live deposit products. See [Legal & compliance](#legal--compliance).
 >
-> **Currency:** all figures are stored and displayed in **USDT (Tether)**. On load, the site
+> **Currency:** all figures are stored and displayed in **USDT (Tether)**. On load, the app
 > fetches the live **USDT → INR** price from CoinGecko (cached for 15 minutes) and the banner
 > shows the current rate with a **Refresh** link. If the API is unreachable it falls back to the
 > last cached rate, or to the original **₹92.38** reference rate (9 Dec 2026). No on-chain
@@ -37,11 +41,11 @@ partner agreements and legal disclosures.
 
 ## Live USDT → INR rate
 
-Every page resolves the current Tether price before rendering:
+Every page resolves the current Tether price on boot:
 
 - **Source:** CoinGecko simple-price API — `ids=tether&vs_currencies=inr`
 - **Cache:** `localStorage` key `nfb_usdt_inr_rate_v1`, reused for **15 minutes**
-- **Refresh:** the banner's **Refresh** link bypasses the cache, fetches a new rate and reloads
+- **Refresh:** the banner's **Refresh** link bypasses the cache and fetches a new rate
 - **Fallback:** last cached rate, or the **₹92.38** reference rate if no cache or network exists
 - **Timeout:** 2.5 seconds, so a slow or offline API never blocks the page
 
@@ -52,32 +56,29 @@ USDT/INR summary table and the rate shown in the banner and footer.
 
 ## Quick start
 
-### Option 1 — local web server (recommended)
-
-A server is recommended because browsers treat `file://` pages inconsistently, and
-`localStorage` may not be shared between pages.
+Requires **Node.js 18+** (Node 20 is recommended).
 
 ```powershell
-# Python 3 (usually already installed) — no-cache local server
-python serve.py 5500
+npm install
+npm run dev
+```
 
-# or use the included helper, which also opens the browser
+Then open **http://localhost:5173**. The Vite dev server supports hot reload, so edits to
+`src/` update instantly.
+
+Other commands:
+
+```powershell
+npm run build      # production build in dist/
+npm run preview    # serve the production build on http://localhost:4173
+npm start          # alias for npm run dev
+```
+
+On Windows you can also run:
+
+```powershell
 powershell -ExecutionPolicy Bypass -File .\start.ps1
 ```
-
-Then open **http://localhost:5500**.
-
-If you don't have Python:
-
-```powershell
-npx serve -l 5500
-# or
-npx http-server -p 5500
-```
-
-### Option 2 — just open the file
-
-Double-click `index.html`. Most features work, but if login/session behaves oddly, use a server.
 
 ### Demo accounts
 
@@ -91,40 +92,74 @@ looks realistic. **Reset demo data** in the admin console restores everything.
 
 ---
 
+## Routes
+
+| Route | Page |
+| --- | --- |
+| `/` | Landing page + quick estimate |
+| `/plans` | Plan comparison, available to guests |
+| `/login` | Sign in / sign up |
+| `/calculator` | Day-wise interest calculator |
+| `/wallet` | Wallet top-ups and card-fee preview (guests can preview fees) |
+| `/dashboard` | Investor dashboard (signed in) |
+| `/deposit` | Deposit flow + plan selection (signed in) |
+| `/withdraw` | Withdrawal request + payout details (signed in) |
+| `/transactions` | Filterable activity ledger (signed in) |
+| `/admin` | Admin console (admin role only) |
+
+Because the app uses `HashRouter`, links look like `http://localhost:5173/#/dashboard`.
+This keeps deep links working when `dist/` is hosted on GitHub Pages or any static file host.
+
+---
+
 ## What's included
 
-### Public site (`index.html`)
-- Hero, proposed-plan comparison, product sections and FAQ
-- A quick estimate with a 5% flexible / 7% locked switch; both use simple interest, and the locked plan is selected by default
+### Public site (`/`)
+- Hero, six-plan comparison, product sections and FAQ
+- A quick estimate with a 5% flexible / 7% locked switch
 - Strong demo and approval-required disclosures
 
-### Day-wise calculator (`calculator.html`)
-- Separate plan cards for **5% flexible**, **Starter 5% and Starter 7% (100–500 USDT)**, **Growth 5% and Growth 7% (500–1,000 USDT)**, and **7% 1-year locked**
-- Amount presets, start date, duration in days and a duration slider
-- **Simple** or **monthly compound** interest on the flexible plan; **monthly simple payout only** on the locked plan
-- Summary cards: maturity value, total interest, effective return, day-1 interest or monthly payout, maturity date
-- 12-point value chart, locked-vs-flexible comparison, and a scrollable day-wise schedule
-- Locked plan shows a **monthly payout schedule** (12 payouts of 7% of principal for a 365-day term)
-- Schedule views: all days, first 30, last 30, or monthly summary (locked plan: all / first 6 / last 6 months)
+### Day-wise calculator (`/calculator`)
+- Separate plan choices for **5% flexible**, **Starter 5% and Starter 7% (100–500 USDT)**,
+  **Growth 5% and Growth 7% (500–1,000 USDT)**, and **7% 1-year locked**
+- Amount presets in USDT and INR, start date, duration in days and a duration slider
+- **Simple** or **monthly compound** interest on no-lock-in plans;
+  **monthly simple payout only** on the locked plan
+- Summary cards: maturity value, total interest, effective return, day-1 interest or monthly
+  payout, maturity date
+- 12-point value chart, locked-vs-flexible comparison, and a scrollable schedule
+- Locked plan shows a **monthly payout schedule** (12 payouts of 7% of principal for 365 days)
+- Schedule views: all days, first 30, last 30, or monthly summary
 - CSV download of the full day-wise or monthly-payout schedule
 - Methodology and compliance notes
 
 ### Investor area
-- **Sign up / sign in** (`login.html`) — salted SHA-256 password hashing
-- **Dashboard** (`dashboard.html`) — balance, plan, lock status, total interest, next credit date, projection
-- **Plans** (`plans.html`) — dedicated plan tab with the current plan balance, all six plan cards and a side-by-side comparison table; available to guests as a preview.
-- **Wallet** (`wallet.html`) — add money by UPI, debit card or credit card. Credit cards carry a **2% service charge deducted from the amount paid**: pay 1,082.49 USDT and 1,060.84 USDT is credited (21.65 USDT fee). UPI and debit cards are free. Wallet funds can then be moved into a plan. Guests can open the page in preview mode and use the one-click demo-investor button to add money.
-- **Deposit** (`deposit.html`) — choose flexible, Starter 5%/7%, Growth 5%/7% or locked, pay from your wallet, instant demo credit, or Stripe Payment Link redirect (Stripe card deposits also deduct the 2% fee). Starter and Growth deposits must stay inside their USDT bands.
-- **Withdraw** (`withdraw.html`) — collects account holder name, mobile number, bank name, account number and IFSC code for the payout; blocks locked balances until maturity; flexible requests go on hold. Bank details are saved with the request for admin review.
-- **Activity** (`transactions.html`) — filterable ledger of every movement
+- **Sign up / sign in** — salted SHA-256 password hashing (demo only)
+- **Dashboard** — balance, plan, lock status, total interest, next credit date, projection
+- **Plans** — current plan balance, all six cards and a comparison table
+- **Wallet** — add money by UPI, debit card or credit card. Credit cards carry a **2% service
+  charge deducted from the amount paid**: pay 1,082.49 USDT and 1,060.84 USDT is credited
+  (21.65 USDT fee). UPI and debit cards are free. Wallet funds can then be moved into a plan.
+  Guests can preview the fee calculation and use the one-click demo-investor button.
+- **Deposit** — choose Flexible, Starter 5%/7%, Growth 5%/7% or Locked, pay from your wallet,
+  instant demo credit, or Stripe Payment Link redirect (Stripe card deposits also deduct the 2%
+  fee). The summary shows USDT and INR in separate columns. Starter and Growth deposits must
+  stay inside their USDT bands.
+- **Withdraw** — collects account holder name, mobile number, bank name, account number and
+  IFSC code for the payout; blocks locked balances until maturity; flexible requests go on hold.
+  Bank details are saved with the request for admin review.
+- **Activity** — filterable ledger of every movement
 
-### Admin console (`admin.html`)
+### Admin console (`/admin`)
 - Platform totals and a global ledger
 - Per-investor plan and lock status
 - Credit one month of interest, adjust balance, suspend / reactivate
-- Approve or reject withdrawal requests (rejection refunds the hold); each request shows the investor's bank, account, IFSC and mobile details
+- Approve or reject withdrawal requests (rejection refunds the hold); each request shows the
+  investor's bank, account, IFSC and mobile details
 - Confirm pending deposits
-- Settings: brand, flexible / locked / Starter / Growth rates (both 5% and 7% variants), Starter and Growth deposit bands, lock period, min/max limits, payment mode, Stripe link. Display currency is fixed to USDT.
+- Settings: brand, flexible / locked / Starter / Growth rates (both 5% and 7% variants), Starter
+  and Growth deposit bands, lock period, min/max limits, payment mode, Stripe link. Display
+  currency is fixed to USDT.
 - “Run interest now” accrues all due cycles; “Reset demo data” restores the seed
 
 ---
@@ -135,12 +170,14 @@ The calculator uses the convention agreed for this build:
 
 - **Day count:** actual days ÷ **365**
 - **Daily rate:** `monthlyRatePct ÷ 100 × 12 ÷ 365`
-- **Simple interest:** `principal × dailyRate × days`; interest is paid out and does not change the earning base
-- **Monthly compound:** available on the flexible plan. Interest accrues daily, then is capitalised at **12 equal monthly rests** per year
-  (`365 ÷ 12 = 30.4167` days). The next day’s interest is calculated on the larger balance.
-- **Locked plan:** **simple interest only, paid monthly.** Each monthly anniversary pays `principal × monthly rate` to the investor.
-  The principal stays fixed, so paid-out interest is never added back and cannot compound. For a 365-day term this is
-  **12 payouts**, one for each month of the lock.
+- **Simple interest:** `principal × dailyRate × days`; interest is paid out and does not change
+  the earning base
+- **Monthly compound:** available on no-lock-in plans. Interest accrues daily, then is
+  capitalised at **12 equal monthly rests** per year (`365 ÷ 12 = 30.4167` days). The next day’s
+  interest is calculated on the larger balance.
+- **Locked plan:** **simple interest only, paid monthly.** Each monthly anniversary pays
+  `principal × monthly rate` to the investor. The principal stays fixed, so paid-out interest is
+  never added back and cannot compound. For a 365-day term this is **12 payouts**.
 - **Effective return:** `totalInterest ÷ principal × 100`
 
 Examples at a 100,000 USDT principal for 365 days:
@@ -164,12 +201,11 @@ the locked product.
 
 These figures are illustrations, not promises.
 
-**Note on the dashboard simulator:** the public calculator shows a full month-by-month
-payout schedule plus the underlying daily accrual. The demo account ledger credits the
-configured monthly rate on each monthly account anniversary. On the flexible plan that
-credit is added to the balance (monthly compounding). On the locked plan it is recorded as
-a simple payout and does **not** increase principal. This is a simulation convenience, not
-a settlement engine.
+**Note on the dashboard simulator:** the public calculator shows a full month-by-month payout
+schedule plus the underlying daily accrual. The demo account ledger credits the configured
+monthly rate on each monthly account anniversary. On no-lock-in plans that credit is added to
+the balance (monthly compounding). On the locked plan it is recorded as a simple payout and does
+**not** increase principal. This is a simulation convenience, not a settlement engine.
 
 ---
 
@@ -177,32 +213,50 @@ a settlement engine.
 
 ```
 .
-├── index.html            # landing page + quick estimate
-├── calculator.html       # day-wise plan calculator
-├── login.html            # sign in / sign up
-├── dashboard.html        # investor dashboard
-├── plans.html            # dedicated plan comparison tab
-├── deposit.html          # deposit flow + plan selection
-├── withdraw.html         # withdrawal request flow + lock display
-├── transactions.html     # transaction ledger
-├── admin.html            # admin console
-├── start.ps1             # local server helper
-├── serve.py              # no-cache local static server
-└── assets
-    ├── css/main.css      # full design system
-    └── js
-        ├── core.js       # local DB, auth, plans, interest engine, shared UI
-        ├── calculator.js # pure day-wise calculation API + calculator page
-        ├── app.js        # investor-facing page controllers
-        └── admin.js      # admin page controller
+├── index.html               # Vite HTML entry
+├── package.json             # React / Vite dependencies and scripts
+├── vite.config.js           # Vite config (relative base, dev port 5173)
+├── start.ps1                # Windows helper: install + dev server + open browser
+├── assets
+│   ├── css/main.css         # full design system (unchanged)
+│   └── images/              # retained image assets
+└── src
+    ├── main.jsx             # React entry point + stylesheet import
+    ├── App.jsx              # HashRouter, app shell, route table
+    ├── context/
+    │   └── AppContext.jsx   # boot, session, config, live rate, auth actions
+    ├── components/
+    │   ├── Header.jsx       # demo bar, navigation, user menu, rate refresh
+    │   ├── Footer.jsx       # footer links and risk disclosure
+    │   ├── Icon.jsx         # inline SVG icon renderer
+    │   ├── TxRow.jsx        # transaction table row
+    │   └── Guards.jsx       # auth/admin route guards + scroll reset
+    ├── lib/
+    │   ├── core.js          # local DB, auth, plans, interest, wallet, withdrawal
+    │   ├── calc.js          # pure actual/365 calculator + CSV export
+    │   └── useReveal.js     # scroll-reveal hook for the original animations
+    ├── ui/
+    │   ├── feedback.js      # toast + confirm-dialog stores
+    │   └── FeedbackHost.jsx # toast stack and confirm modal
+    └── pages/
+        ├── Landing.jsx
+        ├── Plans.jsx
+        ├── Login.jsx
+        ├── Dashboard.jsx
+        ├── Wallet.jsx
+        ├── Deposit.jsx
+        ├── Withdraw.jsx
+        ├── Transactions.jsx
+        ├── Calculator.jsx
+        └── Admin.jsx
 ```
 
-`assets/js/calculator.js` exports its calculation API (`calculate`, `toCSV`, `toPayoutCSV`, `REST_DAYS`,
-date helpers) through `window.AC.Calc` and `module.exports`, so it can be unit-tested in Node:
+The calculation engine is a plain ES module, so it can be tested in Node or Vite without the UI:
 
 ```js
-const calc = require("./assets/js/calculator.js");
-const result = calc.calculate({
+import { calculate } from "./src/lib/calc.js";
+
+const result = calculate({
   principal: 100000,
   monthlyRatePct: 5, // flexible plan
   days: 365,
@@ -211,7 +265,7 @@ const result = calc.calculate({
 });
 console.log(result.maturityValue); // 179585.63
 
-const locked = calc.calculate({
+const locked = calculate({
   principal: 100000,
   monthlyRatePct: 7, // locked plan
   days: 365,
@@ -229,17 +283,23 @@ Data model (in `localStorage`, key `nfb_db_v1`):
 {
   config: {
     brand, monthlyRatePct, lockedRatePct, lockPeriodDays,
-    minDeposit, minWithdraw, maxDeposit,
+    starterRatePct, starter7RatePct, growth5RatePct, growthRatePct,
+    starterMinUsdt, starterMaxUsdt, growthMinUsdt, growthMaxUsdt,
+    minDeposit, minWithdraw, maxDeposit, cardFeePct, minWalletTopUp,
     currency, locale, paymentMode, stripeLink, supportEmail
   },
   users: [{
-    id, name, email, role, status, plan, lockUntil,
-    balance, totalDeposited, totalInterest,
-    lastInterestAt, createdAt, salt, passwordHash
+    id, name, email, phone, role, status, plan, lockUntil,
+    balance, walletBalance, totalWalletAdded, totalCardFees,
+    totalDeposited, totalInterest, lastInterestAt, createdAt,
+    salt, passwordHash
   }],
-  transactions: [{ id, userId, type, amount, status, note, plan, createdAt }]
+  transactions: [{ id, userId, type, amount, status, note, plan, payout, createdAt }]
 }
 ```
+
+Existing `nfb_db_v1` and `nfb_session_v1` data from the earlier static build is reused and
+migrated automatically.
 
 ---
 
@@ -249,21 +309,20 @@ Sign in as admin → **Admin console → Settings**, then save:
 
 - **Flexible monthly rate** — default `5`
 - **Locked monthly rate** — default `7`
-- **Starter 5% monthly rate** — default `5`
-- **Starter 7% monthly rate** — default `7`
-- **Growth 5% monthly rate** — default `5`
-- **Growth 7% monthly rate** — default `7`
+- **Starter 5% / Starter 7% monthly rates** — default `5` / `7`
+- **Growth 5% / Growth 7% monthly rates** — default `5` / `7`
 - **Starter / Growth deposit bands** — default `100–500` and `500–1,000` USDT
 - **Lock-in period (days)** — default `365`
 - Minimum / maximum deposit and withdrawal limits
-- Currency, brand name, Stripe link and support email
+- Brand name, Stripe link and support email
 
 The public calculator, landing estimate, deposit page, dashboard and lock messaging all read
-from that one configuration. To change the defaults for a fresh install, edit
-`DEFAULT_CONFIG` in `assets/js/core.js`.
+from that one configuration. To change the defaults for a fresh install, edit `DEFAULT_CONFIG`
+in `src/lib/core.js`.
 
 Demo lock behaviour:
-- Choosing the locked plan on deposit sets the account to the locked plan and records a maturity date.
+- Choosing the locked plan on deposit sets the account to the locked plan and records a maturity
+  date.
 - The locked balance cannot be withdrawn in the demo until that date.
 - Locked-plan interest is a simple payout: it increases total interest earned but not principal.
 - A pending deposit does not lock or credit the account until it is confirmed.
@@ -273,7 +332,7 @@ Demo lock behaviour:
 
 ## Real payments with Stripe
 
-A static site **cannot safely take card payments on its own**: you need a server to create
+A static client **cannot safely take card payments on its own**: you need a server to create
 checkout sessions and to receive webhooks with a secret key. The clean static-friendly path:
 
 1. In Stripe, create a **Payment Link** (one per amount tier, or a customer-chosen amount).
@@ -321,15 +380,31 @@ You will also need a real database and server-side sessions. The browser-only
 
 ---
 
+## Deploying to GitHub Pages
+
+```powershell
+npm run build
+```
+
+Publish the contents of `dist/` to your Pages branch (for example with `gh-pages`, or a GitHub
+Actions workflow). The Vite config uses `base: "./"` and the app uses `HashRouter`, so assets and
+deep links resolve correctly under a repository subpath such as
+`https://username.github.io/repo-name/`.
+
+If you prefer clean URLs without the `#`, switch `HashRouter` to `BrowserRouter` in
+`src/App.jsx` and configure a Pages SPA fallback (a `404.html` that serves `index.html`).
+
+---
+
 ## Legal & compliance
 
 Take this seriously before launch:
 
 - **7% per month** is 84% per year simple. The locked plan does **not** reinvest interest;
   a hypothetical 125.2% would require monthly compounding, which is not offered on that plan.
-  **5% per month** is 60% simple, or about 79.6% compounded on the flexible plan. Both are far outside normal
-  regulated investment returns and are the exact profile regulators associate with
-  unlicensed deposit-taking and Ponzi schemes.
+  **5% per month** is 60% simple, or about 79.6% compounded on the flexible plan. Both are far
+  outside normal regulated investment returns and are the exact profile regulators associate
+  with unlicensed deposit-taking and Ponzi schemes.
 - Taking money from the public and promising returns generally requires a **licence**
   (securities, banking, or fund management) and ongoing compliance: KYC/AML, disclosures,
   capital rules and audits.
@@ -350,19 +425,19 @@ Before offering anything real, consult a qualified lawyer and your financial reg
 - Client-side auth is not secure (demo only)
 - No real payment processing or webhook listener
 - No email, KYC, 2FA, or audit logging beyond the local ledger
-- The dashboard interest ledger uses a simplified monthly-anniversary credit; the
-  dedicated calculator provides the full actual/365 schedule plus the locked plan's monthly
-  payout schedule. Locked-plan credits are simple payouts and do not increase principal
+- The dashboard interest ledger uses a simplified monthly-anniversary credit; the dedicated
+  calculator provides the full actual/365 schedule plus the locked plan's monthly payout
+  schedule. Locked-plan credits are simple payouts and do not increase principal
 - Locking is account-level in this demo, not a separate locked principal per deposit
 
 ---
 
 ## Ideas for next steps
 
-- Move `core.js` logic to a real backend (Node/Express, FastAPI, Django) with Postgres
+- Move the `src/lib/core.js` logic to a real backend (Node/Express, FastAPI, Django) with Postgres
 - Add server-side sessions + password reset + email verification
 - Add Stripe Checkout + webhook crediting with idempotency keys
-- Add KYC provider (e.g. Persona/Onfido) and withdrawal bank details
+- Add KYC provider (e.g. Persona/Onfido) and withdrawal bank details validation
 - Model locked principal per deposit instead of one account-level plan
 - Add an audit trail, admin roles, and rate-limiting
 - Add automated tests for day-count edges, leap years and rest boundaries
