@@ -1,17 +1,30 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+const apiProxy = {
+  "/api": {
+    target: "http://localhost:4000",
+    changeOrigin: false
+  }
+};
+
 export default defineConfig({
-  plugins: [react()],
-  // Relative base keeps the production build working from any sub-folder,
-  // including GitHub Pages project sites.
+  root: "client",
   base: "./",
+  plugins: [react()],
   server: {
     port: 5173,
-    open: true
+    strictPort: false,
+    proxy: apiProxy
   },
   preview: {
-    port: 4173,
-    open: true
+    port: 5000,
+    proxy: apiProxy
+  },
+  build: {
+    outDir: "../dist",
+    emptyOutDir: true,
+    sourcemap: false,
+    target: "es2020"
   }
 });

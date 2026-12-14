@@ -1,23 +1,21 @@
 # New Fintech Brand — six-plan USDT fintech demo
 
-A complete finance-platform prototype built from the supplied
-`NEW FINTECH BRAND.docx` blueprint: marketing site, day-wise interest calculator,
-investor dashboard, deposits, withdrawals, a simulated monthly interest ledger, and an
-admin console.
+A full-stack finance-platform prototype built from the supplied `NEW FINTECH BRAND.docx`
+blueprint: marketing site, day-wise interest calculator, investor dashboard, deposits,
+withdrawals, a simulated monthly interest ledger, and an admin console.
 
-The interface is built with **React 18 + Vite**, with the original design system kept in
-`assets/css/main.css`. Routing uses `HashRouter`, so the production build works on static
-hosts such as GitHub Pages without server rewrites.
+The client is **React 18 + Vite**; the API is **Express + SQLite**. Balances, sessions and
+ledger entries live on the server, so the browser never decides how much money exists.
+The original visual design is preserved in `client/src/styles/main.css`.
 
-> ⚠️ **This is a simulation.** No real money is accepted, no real returns are paid, and every
-> balance lives in your browser's `localStorage`. The 5% and 7% monthly rates are proposed
-> commercial terms, not live deposit products. See [Legal & compliance](#legal--compliance).
->
-> **Currency:** all figures are stored and displayed in **USDT (Tether)**. On load, the app
-> fetches the live **USDT → INR** price from CoinGecko (cached for 15 minutes) and the banner
-> shows the current rate with a **Refresh** link. If the API is unreachable it falls back to the
-> last cached rate, or to the original **₹92.38** reference rate (9 Dec 2026). No on-chain
-> transfer takes place. The default ₹100,000 example appears as roughly **1,082.49 USDT**.
+> ⚠️ **This is a simulation.** No real money is accepted, no real returns are paid, and no
+> on-chain transfer takes place. The 5% and 7% monthly rates are proposed commercial terms,
+> not live deposit products. See [Legal & compliance](#legal--compliance).
+
+> **Currency:** all amounts are stored as integer **USDT cents** and displayed in **USDT**.
+> The app fetches the live **USDT → INR** price from CoinGecko through the API (cached for
+> 15 minutes) and falls back to the **₹92.38** reference rate. The default ₹100,000 example
+> appears as roughly **1,082.49 USDT**.
 
 ---
 
@@ -25,60 +23,94 @@ hosts such as GitHub Pages without server rewrites.
 
 | Plan | Proposed rate | Deposit band | Lock-in | Withdrawals |
 | --- | --- | --- | --- | --- |
-| **Flexible** | **5% per month** | Configurable global min–max | None | Can be requested anytime, subject to demo review |
-| **Starter 5%** | **5% per month** | **100–500 USDT** | None | Can be requested anytime, subject to demo review |
-| **Starter 7%** | **7% per month** | **100–500 USDT** | None | Can be requested anytime, subject to demo review |
-| **Growth 5%** | **5% per month** | **500–1,000 USDT** | None | Can be requested anytime, subject to demo review |
-| **Growth 7%** | **7% per month** | **500–1,000 USDT** | None | Can be requested anytime, subject to demo review |
-| **1-year lock-in** | **7% per month** | Configurable global min–max | **365 days** | Blocked in the demo until the maturity date; monthly simple payout only |
+| **Flexible** | **5% per month** | Global min–max | None | Request anytime (admin review) |
+| **Starter 5%** | **5% per month** | **100–500 USDT** | None | Request anytime (admin review) |
+| **Starter 7%** | **7% per month** | **100–500 USDT** | None | Request anytime (admin review) |
+| **Growth 5%** | **5% per month** | **500–1,000 USDT** | None | Request anytime (admin review) |
+| **Growth 7%** | **7% per month** | **500–1,000 USDT** | None | Request anytime (admin review) |
+| **Locked** | **7% per month** | Global min–max | **365 days** | Blocked until maturity; monthly simple payout |
 
-The Starter and Growth bands are capped per deposit; both amount bands are available at either
-5% or 7%, and the amount limits and per-plan rates are editable in the admin panel. All six
-products stay approval-gated in the copy: a real launch needs the required regulatory approvals,
-partner agreements and legal disclosures.
+Bands and rates are editable in the admin console. All six products remain approval-gated in
+the copy: a real launch needs the required regulatory approvals, partner agreements and legal
+disclosures.
 
 ---
 
-## Live USDT → INR rate
+## Architecture at a glance
 
-Every page resolves the current Tether price on boot:
+```
+client/                     React 18 single-page app (Vite)
+  index.html                SPA entry, fonts, meta
+  public/assets/images/     static images
+  src/
+    app/App.jsx             QueryClient, HashRouter, route table, guards
+    api/client.js           fetch wrapper: cookies + CSRF header
+    context/                session/config/rate provider + useApp hook
+    components/             Header, Footer, Guards, TxRow, Icon, ErrorBoundary
+      ui/                   Button, Card, Field, Badge, Modal, Spinner, EmptyState, PageHead
+      feedback/             toast stack + confirm dialog hosts
+    features/
+      landing/ plans/ auth/ dashboard/ wallet/
+      deposits/ withdrawals/ transactions/ calculator/ admin/
+    lib/                    format, plan + calculator helpers, tx metadata
+    styles/main.css         unchanged design system
+server/
+  src/
+    app.js                  Express app factory (also serves dist/ in production)
+    index.js                bootstrap: db, migrations, seed, listen, graceful shutdown
+    config/                 env schema (Zod), logger (pino)
+    db/                     DatabaseSync wrapper, migrations, demo seed
+    middleware/             security headers, sessions, CSRF, rate limits, errors
+    modules/                auth, users, transactions, settings, rate,
+                            deposits, withdrawals, wallet, admin
+    utils/                  crypto, dates, text, HTTP helpers
+shared/
+  constants.js              plan IDs, defaults, cookie/CSRF names, fallback rate
+  money.js                  integer-cent helpers, plan rates and ranges
+  calc.js                   pure actual/365 calculator + CSV builders
+test/                       Vitest suites (unit + API) and isolation setup
+```
 
-- **Source:** CoinGecko simple-price API — `ids=tether&vs_currencies=inr`
-- **Cache:** `localStorage` key `nfb_usdt_inr_rate_v1`, reused for **15 minutes**
-- **Refresh:** the banner's **Refresh** link bypasses the cache and fetches a new rate
-- **Fallback:** last cached rate, or the **₹92.38** reference rate if no cache or network exists
-- **Timeout:** 2.5 seconds, so a slow or offline API never blocks the page
-
-The resolved rate drives the INR fields on Deposit, Withdraw, Wallet and Calculator, plus the
-USDT/INR summary table and the rate shown in the banner and footer.
+`shared/` is imported by both the server and the client, so a plan rate or money rule cannot
+drift between the API and the UI.
 
 ---
 
 ## Quick start
 
-Requires **Node.js 18+** (Node 20 is recommended).
+Requires **Node.js 22.5+** (the server uses the built-in `node:sqlite` module). Node 24 is
+recommended and used in CI.
 
 ```powershell
 npm install
 npm run dev
 ```
 
-Then open **http://localhost:5173**. The Vite dev server supports hot reload, so edits to
-`src/` update instantly.
+`npm run dev` starts both processes:
 
-Other commands:
-
-```powershell
-npm run build      # production build in dist/
-npm run preview    # serve the production build on http://localhost:4173
-npm start          # alias for npm run dev
-```
+- API: <http://localhost:4000>
+- Web: <http://localhost:5173> (proxies `/api` to the API)
 
 On Windows you can also run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\start.ps1
 ```
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | API + Vite dev server together |
+| `npm run dev:api` | API only, with `node --watch` |
+| `npm run dev:web` | Vite dev server only |
+| `npm run build` | Production client build into `dist/` |
+| `npm start` | Serve API **and** the built client on `PORT` (default 4000) |
+| `npm run preview` | Preview the build with Vite (proxying the API) |
+| `npm test` | Run the Vitest suites once |
+| `npm run test:watch` | Watch mode |
+| `npm run lint` | ESLint (React, hooks, no `dangerouslySetInnerHTML`) |
+| `npm run db:reset` | Delete and re-create the local SQLite database |
 
 ### Demo accounts
 
@@ -87,8 +119,9 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1
 | Investor | `investor@newfintechbrand.demo` | `Investor123!` |
 | Admin | `admin@newfintechbrand.demo` | `Admin123!` |
 
-The investor account is pre-seeded with a balance and transaction history so the dashboard
-looks realistic. **Reset demo data** in the admin console restores everything.
+Seeding is controlled by `SEED_DEMO` (defaults to `true` outside production). The investor
+account is pre-seeded with a balance and transaction history. **Reset demo data** in the admin
+console restores everything.
 
 ---
 
@@ -100,299 +133,184 @@ looks realistic. **Reset demo data** in the admin console restores everything.
 | `/plans` | Plan comparison, available to guests |
 | `/login` | Sign in / sign up |
 | `/calculator` | Day-wise interest calculator |
-| `/wallet` | Wallet top-ups and card-fee preview (guests can preview fees) |
+| `/wallet` | Wallet top-ups and card-fee preview |
 | `/dashboard` | Investor dashboard (signed in) |
 | `/deposit` | Deposit flow + plan selection (signed in) |
 | `/withdraw` | Withdrawal request + payout details (signed in) |
 | `/transactions` | Filterable activity ledger (signed in) |
 | `/admin` | Admin console (admin role only) |
 
-Because the app uses `HashRouter`, links look like `http://localhost:5173/#/dashboard`.
-This keeps deep links working when `dist/` is hosted on GitHub Pages or any static file host.
+The app uses `HashRouter`, so links look like `http://localhost:5173/#/dashboard` and deep
+links keep working when `dist/` is served by any static host or Express.
 
 ---
 
-## What's included
+## Money and interest rules
 
-### Public site (`/`)
-- Hero, six-plan comparison, product sections and FAQ
-- A quick estimate with a 5% flexible / 7% locked switch
-- Strong demo and approval-required disclosures
+- **Storage:** integer USDT cents in SQLite (`amount_cents`, `balance_cents`, …). No floating
+  point arithmetic touches balances.
+- **Day count:** actual days ÷ **365**.
+- **Daily rate:** `monthlyRatePct ÷ 100 × 12 ÷ 365`.
+- **Simple interest:** `principal × dailyRate × days`; interest is paid out, not reinvested.
+- **Monthly compound:** available on no-lock-in plans; interest is capitalised at 12 equal
+  monthly rests per year (`365 ÷ 12 = 30.4167` days).
+- **Locked plan:** simple interest only, paid monthly. Each monthly anniversary pays
+  `principal × monthly rate`; paid-out interest is never added back.
+- **Effective return:** `totalInterest ÷ principal × 100`.
+- **Credit cards:** a **2% service charge** is deducted before crediting (configurable).
+- **Withdrawals:** amount is placed on hold immediately; approval completes it, rejection
+  refunds it.
 
-### Day-wise calculator (`/calculator`)
-- Separate plan choices for **5% flexible**, **Starter 5% and Starter 7% (100–500 USDT)**,
-  **Growth 5% and Growth 7% (500–1,000 USDT)**, and **7% 1-year locked**
-- Amount presets in USDT and INR, start date, duration in days and a duration slider
-- **Simple** or **monthly compound** interest on no-lock-in plans;
-  **monthly simple payout only** on the locked plan
-- Summary cards: maturity value, total interest, effective return, day-1 interest or monthly
-  payout, maturity date
-- 12-point value chart, locked-vs-flexible comparison, and a scrollable schedule
-- Locked plan shows a **monthly payout schedule** (12 payouts of 7% of principal for 365 days)
-- Schedule views: all days, first 30, last 30, or monthly summary
-- CSV download of the full day-wise or monthly-payout schedule
-- Methodology and compliance notes
+Example (365 days, 1,000 USDT):
 
-### Investor area
-- **Sign up / sign in** — salted SHA-256 password hashing (demo only)
-- **Dashboard** — balance, plan, lock status, total interest, next credit date, projection
-- **Plans** — current plan balance, all six cards and a comparison table
-- **Wallet** — add money by UPI, debit card or credit card. Credit cards carry a **2% service
-  charge deducted from the amount paid**: pay 1,082.49 USDT and 1,060.84 USDT is credited
-  (21.65 USDT fee). UPI and debit cards are free. Wallet funds can then be moved into a plan.
-  Guests can preview the fee calculation and use the one-click demo-investor button.
-- **Deposit** — choose Flexible, Starter 5%/7%, Growth 5%/7% or Locked, pay from your wallet,
-  instant demo credit, or Stripe Payment Link redirect (Stripe card deposits also deduct the 2%
-  fee). The summary shows USDT and INR in separate columns. Starter and Growth deposits must
-  stay inside their USDT bands.
-- **Withdraw** — collects account holder name, mobile number, bank name, account number and
-  IFSC code for the payout; blocks locked balances until maturity; flexible requests go on hold.
-  Bank details are saved with the request for admin review.
-- **Activity** — filterable ledger of every movement
-
-### Admin console (`/admin`)
-- Platform totals and a global ledger
-- Per-investor plan and lock status
-- Credit one month of interest, adjust balance, suspend / reactivate
-- Approve or reject withdrawal requests (rejection refunds the hold); each request shows the
-  investor's bank, account, IFSC and mobile details
-- Confirm pending deposits
-- Settings: brand, flexible / locked / Starter / Growth rates (both 5% and 7% variants), Starter
-  and Growth deposit bands, lock period, min/max limits, payment mode, Stripe link. Display
-  currency is fixed to USDT.
-- “Run interest now” accrues all due cycles; “Reset demo data” restores the seed
-
----
-
-## Day-wise calculation methodology
-
-The calculator uses the convention agreed for this build:
-
-- **Day count:** actual days ÷ **365**
-- **Daily rate:** `monthlyRatePct ÷ 100 × 12 ÷ 365`
-- **Simple interest:** `principal × dailyRate × days`; interest is paid out and does not change
-  the earning base
-- **Monthly compound:** available on no-lock-in plans. Interest accrues daily, then is
-  capitalised at **12 equal monthly rests** per year (`365 ÷ 12 = 30.4167` days). The next day’s
-  interest is calculated on the larger balance.
-- **Locked plan:** **simple interest only, paid monthly.** Each monthly anniversary pays
-  `principal × monthly rate` to the investor. The principal stays fixed, so paid-out interest is
-  never added back and cannot compound. For a 365-day term this is **12 payouts**.
-- **Effective return:** `totalInterest ÷ principal × 100`
-
-Examples at a 100,000 USDT principal for 365 days:
-
-| Plan | Mode | Monthly payout | Total interest | Maturity value | Effective return |
-| --- | --- | --- | --- | --- | --- |
-| 5% flexible | Simple | 5,000.00 USDT equivalent | 60,000.00 USDT | 160,000.00 USDT | 60.00% |
-| 5% flexible | Monthly compound | — | 79,585.63 USDT | 179,585.63 USDT | 79.59% |
-| 7% locked | Simple monthly payout | 7,000.00 USDT | 84,000.00 USDT | 184,000.00 USDT | 84.00% |
-
-> **Currency note:** every amount in the app is displayed in **USDT (Tether)**. The demo was
-> seeded in rupees and converted once at **1 USDT = ₹92.38** (9 Dec 2026, CoinGecko). Existing
-> browser balances are migrated automatically, so nothing is converted twice. No on-chain
-> transfer takes place; this is a local simulation, not a real stablecoin product.
-
-The 7% locked plan does **not** offer monthly compounding. The calculator disables the
-compound option while that plan is selected. For 100,000 USDT the schedule shows twelve
-7,000.00 USDT payouts, with the closing principal remaining 100,000.00 USDT throughout. A
-hypothetical 125.22% return would require reinvesting those payouts, which is not part of
-the locked product.
+| Plan | Mode | Monthly payout | Total interest | Maturity value |
+| --- | --- | --- | --- | --- |
+| 5% flexible | Simple | 50.00 USDT equivalent | 600.00 USDT | 1,600.00 USDT |
+| 5% flexible | Monthly compound | — | 795.86 USDT | 1,795.86 USDT |
+| 7% locked | Simple monthly payout | 70.00 USDT | 840.00 USDT | 1,840.00 USDT |
 
 These figures are illustrations, not promises.
 
-**Note on the dashboard simulator:** the public calculator shows a full month-by-month payout
-schedule plus the underlying daily accrual. The demo account ledger credits the configured
-monthly rate on each monthly account anniversary. On no-lock-in plans that credit is added to
-the balance (monthly compounding). On the locked plan it is recorded as a simple payout and does
-**not** increase principal. This is a simulation convenience, not a settlement engine.
+---
+
+## API
+
+All responses use `{ data }` on success and `{ error: { code, message, details? } }` on
+failure. Authentication is a `HttpOnly` session cookie; every state-changing request also
+sends an `X-CSRF-Token` header obtained from `GET /api/auth/session`.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Liveness + uptime |
+| `GET` | `/api/config` | Public platform configuration (cents) |
+| `GET` | `/api/rate` | Live USDT→INR rate (`?refresh=true` bypasses cache) |
+| `POST` | `/api/auth/register` | Create an investor account |
+| `POST` | `/api/auth/login` | Sign in, sets session cookie |
+| `POST` | `/api/auth/logout` | Revoke the session |
+| `GET` | `/api/auth/session` | Current user + CSRF token |
+| `GET` | `/api/transactions` | Own ledger (`?type=all|deposit|interest|withdraw|adjustment|wallet`) |
+| `POST` | `/api/deposits` | Demo or Stripe-pending deposit |
+| `POST` | `/api/withdrawals` | Request a payout with bank details |
+| `POST` | `/api/wallet/topups` | Wallet top-up (`upi`, `debit`, `credit`) |
+| `POST` | `/api/wallet/transfers` | Move wallet funds into a plan |
+| `GET` | `/api/admin/overview` | Investors, ledger, pending items, stats |
+| `POST` | `/api/admin/users/:id/interest` | Credit one month of interest |
+| `POST` | `/api/admin/users/:id/adjustments` | Manual balance adjustment |
+| `PATCH` | `/api/admin/users/:id/status` | Suspend / reactivate |
+| `POST` | `/api/admin/withdrawals/:id/approve` | Release a payout |
+| `POST` | `/api/admin/withdrawals/:id/reject` | Refund a held payout |
+| `POST` | `/api/admin/deposits/:id/complete` | Credit a pending deposit |
+| `PATCH` | `/api/admin/config` | Update platform settings (cents) |
+| `POST` | `/api/admin/accrual` | Run due interest for every investor |
+| `POST` | `/api/admin/reset` | Reset the demo database |
+
+Amounts in request bodies are integer cents (`amountCents`, `deltaCents`). Settings are also
+cents-based (`starterMinCents`, `minDepositCents`, …).
 
 ---
 
-## Project structure
+## Security
 
-```
-.
-├── index.html               # Vite HTML entry
-├── package.json             # React / Vite dependencies and scripts
-├── vite.config.js           # Vite config (relative base, dev port 5173)
-├── start.ps1                # Windows helper: install + dev server + open browser
-├── assets
-│   ├── css/main.css         # full design system (unchanged)
-│   └── images/              # retained image assets
-└── src
-    ├── main.jsx             # React entry point + stylesheet import
-    ├── App.jsx              # HashRouter, app shell, route table
-    ├── context/
-    │   └── AppContext.jsx   # boot, session, config, live rate, auth actions
-    ├── components/
-    │   ├── Header.jsx       # demo bar, navigation, user menu, rate refresh
-    │   ├── Footer.jsx       # footer links and risk disclosure
-    │   ├── Icon.jsx         # inline SVG icon renderer
-    │   ├── TxRow.jsx        # transaction table row
-    │   └── Guards.jsx       # auth/admin route guards + scroll reset
-    ├── lib/
-    │   ├── core.js          # local DB, auth, plans, interest, wallet, withdrawal
-    │   ├── calc.js          # pure actual/365 calculator + CSV export
-    │   └── useReveal.js     # scroll-reveal hook for the original animations
-    ├── ui/
-    │   ├── feedback.js      # toast + confirm-dialog stores
-    │   └── FeedbackHost.jsx # toast stack and confirm modal
-    └── pages/
-        ├── Landing.jsx
-        ├── Plans.jsx
-        ├── Login.jsx
-        ├── Dashboard.jsx
-        ├── Wallet.jsx
-        ├── Deposit.jsx
-        ├── Withdraw.jsx
-        ├── Transactions.jsx
-        ├── Calculator.jsx
-        └── Admin.jsx
-```
-
-The calculation engine is a plain ES module, so it can be tested in Node or Vite without the UI:
-
-```js
-import { calculate } from "./src/lib/calc.js";
-
-const result = calculate({
-  principal: 100000,
-  monthlyRatePct: 5, // flexible plan
-  days: 365,
-  mode: "compound",
-  startDate: "2026-01-01"
-});
-console.log(result.maturityValue); // 179585.63
-
-const locked = calculate({
-  principal: 100000,
-  monthlyRatePct: 7, // locked plan
-  days: 365,
-  mode: "simple",
-  payout: "monthly",
-  startDate: "2026-01-01"
-});
-console.log(locked.payouts.map((p) => p.interest)); // 12 × 7000
-console.log(locked.totalInterest); // 84000
-```
-
-Data model (in `localStorage`, key `nfb_db_v1`):
-
-```js
-{
-  config: {
-    brand, monthlyRatePct, lockedRatePct, lockPeriodDays,
-    starterRatePct, starter7RatePct, growth5RatePct, growthRatePct,
-    starterMinUsdt, starterMaxUsdt, growthMinUsdt, growthMaxUsdt,
-    minDeposit, minWithdraw, maxDeposit, cardFeePct, minWalletTopUp,
-    currency, locale, paymentMode, stripeLink, supportEmail
-  },
-  users: [{
-    id, name, email, phone, role, status, plan, lockUntil,
-    balance, walletBalance, totalWalletAdded, totalCardFees,
-    totalDeposited, totalInterest, lastInterestAt, createdAt,
-    salt, passwordHash
-  }],
-  transactions: [{ id, userId, type, amount, status, note, plan, payout, createdAt }]
-}
-```
-
-Existing `nfb_db_v1` and `nfb_session_v1` data from the earlier static build is reused and
-migrated automatically.
+- **Server-side money and auth.** The browser cannot mint balances; every mutation is
+  validated and applied inside a database transaction.
+- **Passwords:** `scrypt` with a per-user random salt, constant-time verification.
+- **Sessions:** opaque random tokens stored as SHA-256 hashes; `HttpOnly`, `SameSite=Lax`
+  cookies (`Secure` in production), sliding expiry, revocation on suspend/logout.
+- **CSRF:** double-submit token required on all non-GET routes.
+- **Validation:** Zod schemas on every endpoint; text is normalised and length-capped.
+- **Rate limiting:** global, auth-specific and write-specific windows.
+- **Headers:** Helmet CSP, HSTS, `nosniff`, frame denial, referrer policy.
+- **XSS:** React renders data as text; the client never uses `dangerouslySetInnerHTML` and
+  ESLint fails the build if it appears. CSV exports escape formula-leading cells.
+- **SQL:** prepared statements only; WAL mode with a busy timeout.
+- **Errors:** consistent error envelopes; stack traces are suppressed outside development.
 
 ---
 
-## Changing rates and lock terms
+## Configuration
 
-Sign in as admin → **Admin console → Settings**, then save:
+Copy `.env.example` to `.env` and adjust. Every value is validated at boot by Zod.
 
-- **Flexible monthly rate** — default `5`
-- **Locked monthly rate** — default `7`
-- **Starter 5% / Starter 7% monthly rates** — default `5` / `7`
-- **Growth 5% / Growth 7% monthly rates** — default `5` / `7`
-- **Starter / Growth deposit bands** — default `100–500` and `500–1,000` USDT
-- **Lock-in period (days)** — default `365`
-- Minimum / maximum deposit and withdrawal limits
-- Brand name, Stripe link and support email
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `NODE_ENV` | `development` | `development`, `test`, `production` |
+| `PORT` | `4000` | API / production server port |
+| `DATABASE_PATH` | `data/nfb.sqlite` | SQLite file (relative to repo root) |
+| `SESSION_TTL_DAYS` | `7` | Session lifetime |
+| `TRUST_PROXY` | `false` | Enable behind a reverse proxy |
+| `APP_ORIGIN` | `http://localhost:5173` | Expected browser origin |
+| `LOG_LEVEL` | `info` | pino level |
+| `SEED_DEMO` | `true` outside production | Create the two demo accounts |
+| `RESET_DEMO_ENABLED` | `true` outside production | Allow `POST /api/admin/reset` |
+| `COINGECKO_API_URL` | CoinGecko simple price | Live USDT→INR source |
 
-The public calculator, landing estimate, deposit page, dashboard and lock messaging all read
-from that one configuration. To change the defaults for a fresh install, edit `DEFAULT_CONFIG`
-in `src/lib/core.js`.
-
-Demo lock behaviour:
-- Choosing the locked plan on deposit sets the account to the locked plan and records a maturity
-  date.
-- The locked balance cannot be withdrawn in the demo until that date.
-- Locked-plan interest is a simple payout: it increases total interest earned but not principal.
-- A pending deposit does not lock or credit the account until it is confirmed.
-- Once the lock expires, the account returns to the flexible plan on the next page load.
+Runtime settings (rates, bands, limits, brand, Stripe link) are editable at
+**Admin → Settings** and apply immediately.
 
 ---
 
-## Real payments with Stripe
-
-A static client **cannot safely take card payments on its own**: you need a server to create
-checkout sessions and to receive webhooks with a secret key. The clean static-friendly path:
-
-1. In Stripe, create a **Payment Link** (one per amount tier, or a customer-chosen amount).
-2. Paste the link into **Admin → Settings → Stripe Payment Link URL** and set **Payment mode**
-   to `stripe`.
-3. Investors are redirected to Stripe checkout and a **pending** deposit is recorded.
-4. Add a tiny server endpoint that listens for `checkout.session.completed`, verifies the
-   signature, and credits the matching deposit.
-
-Minimal server sketch (Node + Express) — **keep this server-side**:
-
-```js
-import express from "express";
-import Stripe from "stripe";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-const app = express();
-
-app.post("/webhook", express.raw({ type: "application/json" }), (req, res) => {
-  let event;
-  try {
-    event = stripe.webhooks.constructEvent(
-      req.body,
-      req.headers["stripe-signature"],
-      process.env.STRIPE_WEBHOOK_SECRET
-    );
-  } catch (err) {
-    return res.status(400).send(`Webhook error: ${err.message}`);
-  }
-
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object;
-    // 1. Look up your pending deposit by session.client_reference_id or metadata
-    // 2. Mark it completed and credit the user's balance in your real database
-    // 3. Never trust amounts sent from the browser
-  }
-  res.json({ received: true });
-});
-
-app.listen(4242);
-```
-
-You will also need a real database and server-side sessions. The browser-only
-`localStorage` auth in this demo is **not** suitable for production — anyone can edit it.
-
----
-
-## Deploying to GitHub Pages
+## Tests
 
 ```powershell
+npm test
+npm run lint
 npm run build
 ```
 
-Publish the contents of `dist/` to your Pages branch (for example with `gh-pages`, or a GitHub
-Actions workflow). The Vite config uses `base: "./"` and the app uses `HashRouter`, so assets and
-deep links resolve correctly under a repository subpath such as
-`https://username.github.io/repo-name/`.
+- `test/calc.test.js` — day-wise simple/compound maths, locked monthly payouts, partial terms,
+  clamping, CSV output.
+- `test/money.test.js` — cents conversion, formatting, plan rates/ranges, CSV injection guards.
+- `test/api.test.js` — supertest flow against an in-memory database: session + CSRF, card fees,
+  wallet transfers, deposit bands, withdrawal hold/approve/reject, admin interest,
+  adjustments, settings, suspension, logout.
 
-If you prefer clean URLs without the `#`, switch `HashRouter` to `BrowserRouter` in
-`src/App.jsx` and configure a Pages SPA fallback (a `404.html` that serves `index.html`).
+Tests run with `NODE_ENV=test` and an isolated in-memory SQLite database, so local data is
+never touched.
+
+---
+
+## Deploying
+
+The Express server serves `dist/` when it exists, so the simplest deployment is one process:
+
+```powershell
+npm ci
+npm run build
+npm start
+```
+
+Set `NODE_ENV=production`, `APP_ORIGIN` to the public origin, and `TRUST_PROXY=true` behind
+nginx/Render/Fly/Cloud Run. In production cookies are `Secure`, so serve over HTTPS.
+
+A multi-stage `Dockerfile` is included:
+
+```powershell
+docker build -t new-fintech-brand .
+docker run -p 4000:4000 -v nfb-data:/app/data new-fintech-brand
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) installs dependencies, lints, tests and builds on
+every push and pull request.
+
+**Static-only hosting note:** with `base: "./"` and `HashRouter` the client can still be
+published to GitHub Pages, but the project is now full-stack — without the API, auth and money
+flows will not work.
+
+---
+
+## Stripe
+
+A client cannot safely take card payments alone. The deposit page can record a **pending**
+card deposit and redirect to a configured Stripe Payment Link, but crediting a balance needs a
+server-side webhook:
+
+1. Create a Payment Link in Stripe.
+2. Set **Admin → Settings → Payment mode = stripe** and paste the link.
+3. On `checkout.session.completed`, verify the signature with `STRIPE_WEBHOOK_SECRET` and call
+   the existing deposit-completion service for the matching pending deposit.
+
+Never store Stripe secret keys in the browser or in platform settings — only publishable keys
+and Payment Links are safe there.
 
 ---
 
@@ -400,44 +318,39 @@ If you prefer clean URLs without the `#`, switch `HashRouter` to `BrowserRouter`
 
 Take this seriously before launch:
 
-- **7% per month** is 84% per year simple. The locked plan does **not** reinvest interest;
-  a hypothetical 125.2% would require monthly compounding, which is not offered on that plan.
-  **5% per month** is 60% simple, or about 79.6% compounded on the flexible plan. Both are far
-  outside normal regulated investment returns and are the exact profile regulators associate
-  with unlicensed deposit-taking and Ponzi schemes.
-- Taking money from the public and promising returns generally requires a **licence**
-  (securities, banking, or fund management) and ongoing compliance: KYC/AML, disclosures,
-  capital rules and audits.
-- “Guaranteed” returns are often illegal to advertise. Markets can lose money.
-- The supplied blueprint’s proposed terms must stay disabled/approval-gated until the required
-  regulatory approvals, partner agreements and legal disclosures are in place.
-- This repository is a **UI/UX prototype**. It does not implement real KYC, AML, custody,
-  audits or regulatory reporting.
+- **7% per month** is 84% per year simple. **5% per month** is 60% simple, or roughly 79.6%
+  compounded. Both are far outside normal regulated investment returns and match the profile
+  regulators associate with unlicensed deposit-taking.
+- Taking public money and promising returns generally requires a **licence** (securities,
+  banking or fund management) plus KYC/AML, disclosures, capital rules and audits.
+- “Guaranteed” returns are often illegal to advertise.
+- The blueprint’s proposed terms must stay approval-gated until the required regulatory
+  approvals, partner agreements and legal disclosures are in place.
+- This repository is a **UI/UX and engineering prototype**. It does not implement real KYC,
+  AML, custody, audits or regulatory reporting.
 
 Before offering anything real, consult a qualified lawyer and your financial regulator
-(e.g. SEBI/RBI in India, SEC/FCA/CMA or your local equivalent).
+(e.g. SEBI/RBI in India, SEC/FCA/CMA or the local equivalent).
 
 ---
 
-## Limitations of this build
+## Known limitations
 
-- Data is per-browser and can be cleared at any time
-- Client-side auth is not secure (demo only)
-- No real payment processing or webhook listener
-- No email, KYC, 2FA, or audit logging beyond the local ledger
-- The dashboard interest ledger uses a simplified monthly-anniversary credit; the dedicated
-  calculator provides the full actual/365 schedule plus the locked plan's monthly payout
-  schedule. Locked-plan credits are simple payouts and do not increase principal
-- Locking is account-level in this demo, not a separate locked principal per deposit
+- SQLite and the in-process rate-limit store assume a single server instance. For horizontal
+  scaling use Postgres and a shared limiter/session store.
+- Locking is **account-level** in this demo, not one locked principal per deposit.
+- Interest is credited on monthly anniversaries for the demo ledger; the calculator shows the
+  full actual/365 schedule.
+- No email verification, password reset, 2FA, KYC or audit export yet.
+- Stripe webhook crediting is documented but not wired up.
+- Admin withdrawals are marked completed by an operator; no real bank rails are connected.
 
 ---
 
-## Ideas for next steps
+## Possible next steps
 
-- Move the `src/lib/core.js` logic to a real backend (Node/Express, FastAPI, Django) with Postgres
-- Add server-side sessions + password reset + email verification
-- Add Stripe Checkout + webhook crediting with idempotency keys
-- Add KYC provider (e.g. Persona/Onfido) and withdrawal bank details validation
-- Model locked principal per deposit instead of one account-level plan
-- Add an audit trail, admin roles, and rate-limiting
-- Add automated tests for day-count edges, leap years and rest boundaries
+- Postgres + Prisma/Drizzle, Redis sessions and distributed rate limits
+- Stripe Checkout + signed, idempotent webhook crediting
+- Per-deposit lock buckets and a real settlement ledger
+- KYC provider, bank-account verification, 2FA and audit logging
+- E2E browser tests (Playwright) and OpenAPI-generated clients
