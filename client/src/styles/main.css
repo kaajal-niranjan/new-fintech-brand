@@ -286,7 +286,14 @@ p { margin: 0 0 1em; }
   color: var(--text);
   cursor: pointer;
 }
+.dropdown a svg, .dropdown button svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--muted);
+}
 .dropdown a:hover, .dropdown button:hover { background: rgba(15, 35, 80, 0.06); }
+.dropdown a:hover svg, .dropdown button:hover svg { color: var(--text); }
 .dropdown .sep { height: 1px; background: var(--line); margin: 6px 4px; }
 .dropdown .danger { color: #b91c1c; }
 

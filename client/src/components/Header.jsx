@@ -31,8 +31,18 @@ export default function Header() {
     function onClick(event) {
       if (menuRef.current && !menuRef.current.contains(event.target)) setDropdownOpen(false);
     }
+    function onKeyDown(event) {
+      if (event.key === "Escape") {
+        setDropdownOpen(false);
+        setMobileOpen(false);
+      }
+    }
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   function navLink(to, label, active) {
