@@ -121,6 +121,16 @@ export default function Header() {
     </>
   );
 
+  const adminLinks = (
+    <>
+      {navLink("/admin", "Admin console", page === "/admin")}
+      {navLink("/transactions", "Activity", page === "/transactions")}
+    </>
+  );
+
+  const isAdmin = user?.role === "admin";
+  const mainLinks = user ? (isAdmin ? adminLinks : appLinks) : publicLinks;
+
   return (
     <>
       <div className="demo-bar">
@@ -141,7 +151,7 @@ export default function Header() {
             <span>{config.brand}</span>
             <small>DEMO</small>
           </Link>
-          <nav className="nav-links">{user ? appLinks : publicLinks}</nav>
+          <nav className="nav-links">{mainLinks}</nav>
           <div className="nav-actions">
             {user ? (
               <div className="user-menu" ref={menuRef}>
@@ -163,26 +173,34 @@ export default function Header() {
                   </span>
                 </button>
                 <div className={`dropdown${dropdownOpen ? " open" : ""}`} id="userDropdown">
-                  <Link to="/dashboard">
-                    <Icon name="grid" /> Dashboard
-                  </Link>
-                  <Link to="/plans">
-                    <Icon name="logo" /> Plans
-                  </Link>
-                  <Link to="/wallet">
-                    <Icon name="wallet" /> Wallet
-                  </Link>
-                  <Link to="/deposit">
-                    <Icon name="deposit" /> Deposit funds
-                  </Link>
-                  <Link to="/withdraw">
-                    <Icon name="withdraw" /> Withdraw
-                  </Link>
-                  {user.role === "admin" ? (
-                    <Link to="/admin">
-                      <Icon name="admin" /> Admin panel
-                    </Link>
-                  ) : null}
+                  {isAdmin ? (
+                    <>
+                      <Link to="/admin">
+                        <Icon name="admin" /> Admin console
+                      </Link>
+                      <Link to="/transactions">
+                        <Icon name="activity" /> Activity
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link to="/dashboard">
+                        <Icon name="grid" /> Dashboard
+                      </Link>
+                      <Link to="/plans">
+                        <Icon name="logo" /> Plans
+                      </Link>
+                      <Link to="/wallet">
+                        <Icon name="wallet" /> Wallet
+                      </Link>
+                      <Link to="/deposit">
+                        <Icon name="deposit" /> Deposit funds
+                      </Link>
+                      <Link to="/withdraw">
+                        <Icon name="withdraw" /> Withdraw
+                      </Link>
+                    </>
+                  )}
                   <div className="sep" />
                   <button className="danger" type="button" onClick={onSignOut}>
                     <Icon name="logout" /> Sign out
