@@ -121,12 +121,7 @@ export default function Header() {
     </>
   );
 
-  const adminLinks = (
-    <>
-      {navLink("/admin", "Admin console", page === "/admin")}
-      {navLink("/transactions", "Activity", page === "/transactions")}
-    </>
-  );
+  const adminLinks = navLink("/admin", "Admin console", page === "/admin");
 
   const isAdmin = user?.role === "admin";
   const mainLinks = user ? (isAdmin ? adminLinks : appLinks) : publicLinks;
@@ -174,14 +169,9 @@ export default function Header() {
                 </button>
                 <div className={`dropdown${dropdownOpen ? " open" : ""}`} id="userDropdown">
                   {isAdmin ? (
-                    <>
-                      <Link to="/admin">
-                        <Icon name="admin" /> Admin console
-                      </Link>
-                      <Link to="/transactions">
-                        <Icon name="activity" /> Activity
-                      </Link>
-                    </>
+                    <Link to="/admin">
+                      <Icon name="admin" /> Admin console
+                    </Link>
                   ) : (
                     <>
                       <Link to="/dashboard">
