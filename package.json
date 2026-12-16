@@ -1,35 +1,23 @@
 {
-  "name": "new-fintech-brand",
+  "name": "new-fintech-frontend",
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "description": "New Fintech Brand — production-oriented six-plan USDT fintech demo (React + Express + SQLite)",
+  "description": "New Fintech Brand — React client for the six-plan USDT fintech demo",
   "engines": {
     "node": ">=22.5.0"
   },
   "scripts": {
-    "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:api": "node --watch server/src/index.js",
-    "dev:web": "vite",
+    "dev": "vite",
     "build": "vite build",
-    "start": "node server/src/index.js",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint .",
-    "db:reset": "node server/src/scripts/reset-db.js"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
     "@tanstack/react-query": "^5.90.5",
-    "compression": "^1.8.1",
-    "cookie-parser": "^1.4.7",
-    "dotenv": "^16.6.1",
-    "express": "^4.21.2",
-    "express-rate-limit": "^7.5.1",
-    "helmet": "^8.1.0",
-    "pino": "^9.14.0",
-    "pino-http": "^10.5.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.65.0",
@@ -42,14 +30,12 @@
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
     "@vitejs/plugin-react": "^4.7.0",
-    "concurrently": "^9.2.1",
     "eslint": "^9.39.1",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
     "jsdom": "^26.1.0",
-    "supertest": "^7.1.4",
     "vite": "^5.4.21",
     "vitest": "^2.1.9"
   }

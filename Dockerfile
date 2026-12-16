@@ -5,20 +5,15 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build && npm prune --omit=dev
+RUN npm run build
 
-FROM node:24-alpine AS runtime
-ENV NODE_ENV=production
-WORKDIR /app
+FROM nginx:alpine AS runtime
 
-COPY --from=build /app/package.json ./package.json
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/server ./server
-COPY --from=build /app/shared ./shared
-COPY --from=build /app/dist ./dist
+# Where nginx forwards /api requests. Point this at the backend service
+# (new-fintech_backend) when running with docker compose or on a platform.
+ENV BACKEND_URL=http://localhost:4000
 
-RUN mkdir -p /app/data && chown -R node:node /app
-USER node
-EXPOSE 4000
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /app/dist /usr/share/nginx/html
 
-CMD ["node", "server/src/index.js"]
+EXPOSE 80
